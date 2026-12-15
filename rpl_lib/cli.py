@@ -20,9 +20,11 @@ Rule syntax: function style, optional parentheses and composition
 """
 
 import argparse
+import os
 import sys
 
 from .dsl import parse_rules
+from . import i18n
 from .i18n import t
 from .content import replace_in_files
 from .pipe import pipe_mode
@@ -63,7 +65,41 @@ def cmd_ic(args):
     run_repl('content', args.pattern, recursive=args.recursive, yes=args.yes, backup=not args.no_backup)
 
 
+def cmd_lang(args):
+    names = dict(i18n.language_names())
+    if args.reset:
+        i18n.reset_config()
+        print(t('lang.reset_done'), file=sys.stderr)
+        return
+    if args.code:
+        code = i18n.match(args.code)
+        if not code:
+            print(t('lang.unknown', code=args.code, list=", ".join(sorted(names))), file=sys.stderr)
+            sys.exit(2)
+        i18n.save_config(lang=code)
+        i18n.use(code)
+        print(t('lang.saved', name=names[code], path=i18n.config_file()), file=sys.stderr)
+        env = os.environ.get('RPL_LANG')
+        if env and i18n.match(env) != code:
+            print(t('lang.env_overrides', code=env), file=sys.stderr)
+        return
+    code, source = i18n.resolve()
+    print(t('lang.current', name=names.get(code, code), code=code,
+            source=t('lang.src_' + source, path=i18n.config_file())))
+    print(t('lang.available', list=", ".join(f"{c} ({n})" for c, n in sorted(names.items()))))
+    print(t('lang.how'))
+
+
 def main():
+    # Language: asked once in an interactive terminal, then saved (see i18n.py).
+    # --no-lang-prompt skips the question (scripts); it is accepted anywhere on the line.
+    no_prompt = '--no-lang-prompt' in sys.argv
+    if no_prompt:
+        sys.argv = [a for a in sys.argv if a != '--no-lang-prompt']
+    is_lang_cmd = len(sys.argv) > 1 and sys.argv[1] == 'lang'
+    if not no_prompt and not is_lang_cmd and i18n.needs_first_run_prompt():
+        i18n.first_run_prompt()
+
     if any(a in sys.argv for a in ('-E', '--examples', '--ejemplos')):
         print(t('help.examples'))
         sys.exit(0)
@@ -77,6 +113,7 @@ def main():
     )
     parser.add_argument('-E', '--examples', '--ejemplos', action='store_true',
                         help=t('cli.examples_help'))
+    parser.add_argument('--no-lang-prompt', action='store_true', help=t('cli.no_lang_prompt'))
 
     sub = parser.add_subparsers(dest='command', required=True)
 
@@ -136,6 +173,12 @@ def main():
     p_ic.add_argument('-y', '--yes', action='store_true', help=t('cli.yes_apply'))
     p_ic.add_argument('--no-backup', action='store_true', help=t('cli.no_backup'))
     p_ic.set_defaults(func=cmd_ic)
+
+    # ── lang ──
+    p_lang = sub.add_parser('lang', help=t('cli.lang_help'))
+    p_lang.add_argument('code', nargs='?', help=t('cli.lang_code_help'))
+    p_lang.add_argument('--reset', action='store_true', help=t('cli.lang_reset_help'))
+    p_lang.set_defaults(func=cmd_lang)
 
     args = parser.parse_args()
     if hasattr(args, 'func'):

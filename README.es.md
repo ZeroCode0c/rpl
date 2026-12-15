@@ -83,6 +83,7 @@ rpl pipe    REGLA [REGLA ...]          stdin -> stdout
 rpl undo                               deshacer la última operación de name/content
 rpl i  [PATRÓN]                        consola interactiva (renombrar)
 rpl ic [PATRÓN]                        consola interactiva (contenido)
+rpl lang [CÓDIGO | --reset]            ver / cambiar / olvidar el idioma
 rpl --ejemplos                         muchos más ejemplos (también --examples)
 ```
 
@@ -149,7 +150,8 @@ Otros comandos: `files <glob>`, `reset`, `show`, `help`; en `rpl ic`, `backup on
 
 | Variable | Uso |
 |---|---|
-| `RPL_LANG` | Idioma de los mensajes (`en`, `es`…). Por defecto: el del sistema (`LANG`), si no inglés |
+| `RPL_LANG` | Idioma de los mensajes para esa ejecución (`en`, `es`…); tiene prioridad sobre el guardado |
+| `XDG_CONFIG_HOME` | Dónde se guarda el idioma (por defecto `~/.config` → `~/.config/rpl/config.json`) |
 | `NO_COLOR` | Desactiva los colores ([no-color.org](https://no-color.org)) |
 | `FORCE_COLOR` | Fuerza los colores aunque stderr no sea una terminal |
 | `XDG_STATE_HOME` | Dónde guarda `rpl undo` su estado (por defecto `~/.local/state`) |
@@ -157,9 +159,29 @@ Otros comandos: `files <glob>`, `reset`, `show`, `help`; en `rpl ic`, `backup on
 ## Idiomas
 
 Todos los mensajes, la ayuda y los ejemplos están traducidos. Hoy: **inglés** (base) y
-**español**. El idioma sale de `RPL_LANG` o del sistema (`LC_ALL`, `LC_MESSAGES`,
-`LANG`); si falta una traducción, se muestra en inglés. La confirmación acepta el "sí"
-del idioma (`s`/`sí` en español) además de `y`.
+**español**. Si falta una traducción, se muestra en inglés, y la confirmación acepta el
+"sí" del idioma (`s`/`sí` en español) además de `y`.
+
+**La primera vez que usás rpl en una terminal, te pregunta en qué idioma lo querés**
+(sugiere el de tu sistema) y guarda la respuesta en `~/.config/rpl/config.json`:
+
+```
+$ rpl name '*.srt' snake
+Welcome to rpl! Which language do you want to use?
+  1) English (en)  ←
+  2) Español (es)
+Choose [1-2, Enter = English]: 2
+✓ Guardado: Español (~/.config/rpl/config.json). Cambialo cuando quieras con: rpl lang
+```
+
+- **Nunca pregunta sin terminal** (scripts, tuberías, cron), así que una automatización no
+  se queda colgada esperando una respuesta; y `--no-lang-prompt` (en cualquier lugar de
+  la línea) evita la pregunta también en una terminal: útil para una primera ejecución
+  dentro de un script automatizado.
+- `rpl lang` muestra el idioma y de dónde sale; `rpl lang es` lo cambia;
+  `rpl lang --reset` lo olvida (se vuelve a preguntar).
+- Prioridad: `RPL_LANG` (una ejecución) → el idioma guardado → el del sistema (`LC_ALL`,
+  `LC_MESSAGES`, `LANG`) → inglés.
 
 ### Añadir un idioma
 
@@ -181,7 +203,7 @@ archivo por idioma en `rpl_lib/i18n/`, todos con las mismas claves.
 
 ```bash
 python -m pip install pytest
-python -m pytest -q                 # 53 pruebas: lenguaje de reglas, motor, planificador, CLI, consola, i18n
+python -m pytest -q                 # 59 pruebas: lenguaje de reglas, motor, planificador, CLI, consola, i18n
 python3 docs/screenshots.py         # regenera las capturas del README (necesita Chromium)
 ```
 

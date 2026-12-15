@@ -26,7 +26,7 @@ def placeholders(v):
 def used_keys():
     keys = set()
     for py in (ROOT / "rpl_lib").rglob("*.py"):
-        keys |= set(re.findall(r"\bt\(\s*'([a-z_]+\.[a-z0-9_.]+)'", py.read_text(encoding="utf-8")))
+        keys |= set(re.findall(r"""\bt\(\s*['"]([a-z_]+\.[a-z0-9_.]+)['"]""", py.read_text(encoding="utf-8")))
     return keys
 
 
@@ -49,7 +49,9 @@ def test_catalog_matches_english(code):
 
 
 def test_every_used_key_exists_and_none_is_unused():
-    used = used_keys() | {"repl.title_name", "repl.title_content"}
+    used = used_keys() | {"repl.title_name", "repl.title_content"} | {
+        "lang.src_" + s for s in ("env", "config", "system", "default")}
+    used = {k for k in used if not k.endswith(("_", "."))}     # prefixes of keys built at run time
     assert len(used) > 80
     assert sorted(k for k in used if k not in BASE) == []
     unused = sorted(k for k in BASE if not k.startswith("_meta.") and k not in used)
@@ -58,6 +60,7 @@ def test_every_used_key_exists_and_none_is_unused():
 
 def run(args, **env):
     e = {k: v for k, v in os.environ.items() if k not in ("RPL_LANG", "LC_ALL", "LC_MESSAGES", "LANG")}
+    e["XDG_CONFIG_HOME"] = env.pop("XDG_CONFIG_HOME", None) or os.environ["XDG_CONFIG_HOME"]
     e.update(env)
     return subprocess.run([sys.executable, str(RPL), *args], capture_output=True, text=True,
                           stdin=subprocess.DEVNULL, env=e)

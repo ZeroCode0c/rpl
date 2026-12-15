@@ -81,6 +81,7 @@ rpl pipe    RULE [RULE ...]           stdin -> stdout
 rpl undo                              undo the last name/content run
 rpl i  [PATTERN]                      interactive console (rename)
 rpl ic [PATTERN]                      interactive console (content)
+rpl lang [CODE | --reset]             show / change / forget the language
 rpl --examples                        many more examples
 ```
 
@@ -146,7 +147,8 @@ Other commands: `files <glob>`, `reset`, `show`, `help`; in `rpl ic`, `backup on
 
 | Variable | Use |
 |---|---|
-| `RPL_LANG` | Message language (`en`, `es`…). Default: your system's (`LANG`), else English |
+| `RPL_LANG` | Message language for this run (`en`, `es`…); overrides the saved one |
+| `XDG_CONFIG_HOME` | Where the saved language lives (default `~/.config` → `~/.config/rpl/config.json`) |
 | `NO_COLOR` | Disable colors ([no-color.org](https://no-color.org)) |
 | `FORCE_COLOR` | Force colors even when stderr isn't a terminal |
 | `XDG_STATE_HOME` | Where `rpl undo` keeps its state (default `~/.local/state`) |
@@ -154,9 +156,28 @@ Other commands: `files <glob>`, `reset`, `show`, `help`; in `rpl ic`, `backup on
 ## Languages
 
 Every message, the help and the examples are translated. Today: **English** (base) and
-**Spanish**. The language comes from `RPL_LANG`, or your system's (`LC_ALL`,
-`LC_MESSAGES`, `LANG`); a missing translation falls back to English. The confirmation
-prompt accepts the local "yes" (`s`/`sí` in Spanish) as well as `y`.
+**Spanish**. A missing translation falls back to English, and the confirmation prompt
+accepts the local "yes" (`s`/`sí` in Spanish) as well as `y`.
+
+**The first time you run rpl in a terminal, it asks which language you want** (suggesting
+your system's) and saves the answer in `~/.config/rpl/config.json`:
+
+```
+$ rpl name '*.srt' snake
+Welcome to rpl! Which language do you want to use?
+  1) English (en)  ←
+  2) Español (es)
+Choose [1-2, Enter = English]: 2
+✓ Guardado: Español (~/.config/rpl/config.json). Cambialo cuando quieras con: rpl lang
+```
+
+- It **never asks without a terminal** (scripts, pipes, cron), so automation can't hang
+  waiting for an answer; and `--no-lang-prompt` (anywhere on the command line) skips the
+  question in a terminal too — handy for a first run inside an automated script.
+- `rpl lang` shows the language and where it comes from; `rpl lang es` changes it;
+  `rpl lang --reset` forgets it (it will be asked again).
+- Priority: `RPL_LANG` (one run) → the saved language → your system's (`LC_ALL`,
+  `LC_MESSAGES`, `LANG`) → English.
 
 ### Adding a language
 
@@ -177,7 +198,7 @@ language in `rpl_lib/i18n/`, all with the same keys.
 
 ```bash
 python -m pip install pytest
-python -m pytest -q                 # 53 tests: rule language, engine, planner, CLI, console, i18n
+python -m pytest -q                 # 59 tests: rule language, engine, planner, CLI, console, i18n
 python3 docs/screenshots.py         # regenerate the README screenshots (needs Chromium)
 ```
 
