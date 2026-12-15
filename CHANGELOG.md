@@ -14,6 +14,9 @@ All notable changes to this project are documented here. The format follows
 - `install.sh`: links `rpl` into `~/.local/bin` and the skill into `~/.claude/skills/rpl`
   (idempotent, no dependencies), and a `bin/rpl` launcher for clone installs.
 
+- `flake.nix`: Nix package (runs the test suite) with the agent skill in
+  `share/rpl/skills/rpl`.
+
 ### Fixed
 
 - `--dry-run` and `--diff` now validate the rename plan like a real run: a collision with

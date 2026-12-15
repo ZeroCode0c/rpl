@@ -10,3 +10,5 @@ dist/
 # Backups (rpl content --backup, home-manager)
 *.bak
 *.hm-bak
+result
+result-*

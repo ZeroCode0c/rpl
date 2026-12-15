@@ -71,6 +71,10 @@ git clone https://github.com/ZeroCode0c/rpl ~/WS/bin/rpl
 ~/WS/bin/rpl/install.sh
 ```
 
+With Nix (flake): `nix run github:ZeroCode0c/rpl -- --help`, or add
+`inputs.rpl.url = "github:ZeroCode0c/rpl"` and install `rpl.packages.${system}.default`
+(the agent skill is in `share/rpl/skills/rpl`).
+
 Requirements: Python 3.8 or newer. Nothing else.
 
 ## For AI agents
