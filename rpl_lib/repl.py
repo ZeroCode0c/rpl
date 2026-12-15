@@ -45,7 +45,9 @@ def _preview_name(pattern, rule_exprs, recursive):
         return
     if not rules and not seq_rule:
         return
-    rename_files(pattern, rules, seq_rule, dry_run=True, recursive=recursive, verbose=True)
+    # A conflict in the live preview is reported but must not close the console.
+    rename_files(pattern, rules, seq_rule, dry_run=True, recursive=recursive, verbose=True,
+                 exit_on_conflict=False)
 
 
 def _preview_content(pattern, rule_exprs, recursive, backup):

@@ -63,14 +63,37 @@ With [pipx](https://pipx.pypa.io) (recommended — puts `rpl` on your PATH, isol
 pipx install git+https://github.com/ZeroCode0c/rpl
 ```
 
-Or just clone it and run it, there's nothing to install:
+Or clone it and run the installer (no dependencies: it links `rpl` into `~/.local/bin`
+and the agent skill into `~/.claude/skills/rpl`, and can be run again safely):
 
 ```bash
 git clone https://github.com/ZeroCode0c/rpl ~/WS/bin/rpl
-alias rpl='python3 ~/WS/bin/rpl/rpl.py'          # add it to your ~/.bashrc / ~/.zshrc
+~/WS/bin/rpl/install.sh
 ```
 
 Requirements: Python 3.8 or newer. Nothing else.
+
+## For AI agents
+
+rpl ships a skill for Claude Code ([`skills/rpl/SKILL.md`](skills/rpl/SKILL.md)) so your
+agent renames files and replaces text **with rpl instead of improvised `mv` loops or
+`sed -i`**. It teaches the agent the one thing that matters: without a terminal rpl
+applies changes directly, so it always previews first (`--dry-run` / `--diff`), shows you
+the result, applies the very same command, uses `--backup` for content changes and
+`rpl undo` if something looks wrong. Collisions abort the whole batch, so nothing gets
+overwritten. Ask it things like *"use rpl to rename these episodes as laserie01…"*.
+
+**Installation (for the agent).** If the user asks you to install rpl or its skill,
+follow these exact steps:
+
+1. If `~/WS/bin/rpl/rpl.py` doesn't exist, clone:
+   `gh repo clone ZeroCode0c/rpl ~/WS/bin/rpl`
+   (or `git clone https://github.com/ZeroCode0c/rpl ~/WS/bin/rpl`).
+2. Run `~/WS/bin/rpl/install.sh`. It's idempotent; it checks `python3` and links
+   `~/.claude/skills/rpl` and `~/.local/bin/rpl`. It installs no dependencies.
+3. Check: `~/.local/bin/rpl --help` must print the help.
+
+Don't install to another path unless the user asks.
 
 ## Usage
 
@@ -124,7 +147,8 @@ rpl name '*.csv' 'noprefix("RAW_")' 'snake()'
 - In an interactive terminal, rpl asks before applying real changes (`--yes` skips it);
   in scripts and pipes (no TTY) it applies directly.
 - The rename plan is validated first: duplicate destinations or an existing file that
-  isn't part of the batch abort the whole run with nothing changed. Renames go through
+  isn't part of the batch abort the whole run with nothing changed — and `--dry-run` /
+  `--diff` report the same error, so a clean preview means a clean run. Renames go through
   temporary names, so chains and swaps (A↔B) are safe.
 - `rpl undo` reverts the last operation. It keeps only the last one (it's "undo what I
   just did", not a history) in `$XDG_STATE_HOME/rpl/last.json`
@@ -198,7 +222,7 @@ language in `rpl_lib/i18n/`, all with the same keys.
 
 ```bash
 python -m pip install pytest
-python -m pytest -q                 # 59 tests: rule language, engine, planner, CLI, console, i18n
+python -m pytest -q                 # 64 tests: rule language, engine, planner, CLI, console, i18n, installer and skill
 python3 docs/screenshots.py         # regenerate the README screenshots (needs Chromium)
 ```
 

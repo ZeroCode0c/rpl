@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# rpl launcher for clone installs (install.sh links it into ~/.local/bin).
+# pipx installs provide their own `rpl`; this one just runs rpl.py from the clone.
+here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+exec python3 "$here/../rpl.py" "$@"

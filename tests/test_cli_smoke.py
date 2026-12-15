@@ -94,3 +94,42 @@ def test_undo_content_with_backup(tmp_path):
     r2 = run(["undo"], tmp_path, state_dir)
     assert r2.returncode == 0, r2.stderr
     assert f.read_text() == "old"
+
+
+def test_dry_run_reports_the_same_collision_as_the_real_run(tmp_path):
+    # Regresión: --dry-run / --diff no validaban el plan, así que la vista previa daba
+    # por bueno un lote que la ejecución real luego rechazaba. Una IA (o una persona)
+    # que se fía de la vista previa debe ver el error antes de aplicar.
+    (tmp_path / "a-1.txt").write_text("A")
+    (tmp_path / "a_1.txt").write_text("B")
+    for flag in ("-n", "--diff"):
+        r = run(["name", "a*.txt", "snake", flag], tmp_path, tmp_path / "state")
+        assert r.returncode == 1, (flag, r.stderr)
+        assert "[ERR]" in r.stderr
+    assert (tmp_path / "a-1.txt").read_text() == "A"
+    assert (tmp_path / "a_1.txt").read_text() == "B"
+
+
+def test_bin_wrapper_runs_rpl(tmp_path):
+    wrapper = RPL.parent / "bin" / "rpl"
+    r = subprocess.run([str(wrapper), "--help"], capture_output=True, text=True,
+                       stdin=subprocess.DEVNULL)
+    assert r.returncode == 0, r.stderr
+    assert "rpl" in r.stdout
+
+
+def test_install_sh_is_idempotent(tmp_path):
+    env = os.environ.copy()
+    env.update({"CLAUDE_SKILLS_DIR": str(tmp_path / "skills"), "RPL_BIN_DIR": str(tmp_path / "bin")})
+    for _ in range(2):
+        r = subprocess.run(["bash", str(RPL.parent / "install.sh")], capture_output=True,
+                           text=True, env=env, stdin=subprocess.DEVNULL)
+        assert r.returncode == 0, r.stderr
+    assert (tmp_path / "skills" / "rpl" / "SKILL.md").is_file()
+    assert (tmp_path / "bin" / "rpl").resolve() == (RPL.parent / "bin" / "rpl").resolve()
+
+
+def test_skill_frontmatter():
+    text = (RPL.parent / "skills" / "rpl" / "SKILL.md").read_text(encoding="utf-8")
+    assert text.startswith("---\nname: rpl\ndescription: ")
+    assert "-n" in text and "rpl undo" in text

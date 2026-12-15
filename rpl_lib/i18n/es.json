@@ -48,6 +48,7 @@
   "repl.usage_backup": "  uso: backup on | backup off",
   "msg.no_match": "[WARN] Ningún archivo coincide con: {pattern}",
   "msg.not_applied": "No se aplicó ningún cambio.",
+  "msg.would_not_apply": "La ejecución real se detendría aquí: no se cambiaría nada.",
   "msg.cancelled": "Cancelado.",
   "msg.unchanged": "(sin cambios)",
   "msg.lines_preview": {

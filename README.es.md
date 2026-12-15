@@ -65,14 +65,30 @@ Con [pipx](https://pipx.pypa.io) (recomendado: deja `rpl` en tu PATH, aislado):
 pipx install git+https://github.com/ZeroCode0c/rpl
 ```
 
-O simplemente clonalo y ejecutalo, no hay nada que instalar:
+O clonalo y ejecutá el instalador (sin dependencias: enlaza `rpl` en `~/.local/bin` y la
+skill para agentes en `~/.claude/skills/rpl`, y se puede volver a ejecutar sin riesgo):
 
 ```bash
 git clone https://github.com/ZeroCode0c/rpl ~/WS/bin/rpl
-alias rpl='python3 ~/WS/bin/rpl/rpl.py'          # agregalo a tu ~/.bashrc / ~/.zshrc
+~/WS/bin/rpl/install.sh
 ```
 
 Requisitos: Python 3.8 o más nuevo. Nada más.
+
+## Para agentes de IA
+
+rpl trae una skill para Claude Code ([`skills/rpl/SKILL.md`](skills/rpl/SKILL.md)) para que
+tu agente renombre archivos y reemplace texto **con rpl en vez de improvisar bucles de
+`mv` o `sed -i`**. Le enseña lo que importa: sin terminal rpl aplica directamente, así que
+siempre previsualiza primero (`--dry-run` / `--diff`), te muestra el resultado, aplica el
+mismo comando, usa `--backup` en los cambios de contenido y `rpl undo` si algo no cuadra.
+Las colisiones abortan todo el lote, así que no se pisa nada. Pedile cosas como *"usá rpl
+para renombrar estos episodios como laserie01…"*.
+
+**Instalación (para el agente).** Los pasos exactos están en la sección
+[For AI agents](README.md#for-ai-agents) del README en inglés: clonar en `~/WS/bin/rpl`,
+ejecutar `install.sh` (idempotente; enlaza `~/.claude/skills/rpl` y `~/.local/bin/rpl`, sin
+dependencias) y comprobar `~/.local/bin/rpl --help`.
 
 ## Uso
 
@@ -127,7 +143,9 @@ rpl name '*.csv' 'noprefix("RAW_")' 'snake()'
 - En una terminal interactiva, rpl pregunta antes de aplicar cambios reales (`--yes` lo
   salta); en scripts y tuberías (sin TTY) aplica directo.
 - El plan de renombrado se valida primero: destinos repetidos o un archivo existente que
-  no es parte del lote abortan toda la operación sin cambiar nada. Los renombrados pasan
+  no es parte del lote abortan toda la operación sin cambiar nada — y `--dry-run` /
+  `--diff` dan el mismo error, así que una vista previa limpia significa una ejecución
+  limpia. Los renombrados pasan
   por nombres temporales, así que las cadenas y los intercambios (A↔B) son seguros.
 - `rpl undo` revierte la última operación. Guarda solo la última ("deshacer lo que acabo
   de hacer", no un historial) en `$XDG_STATE_HOME/rpl/last.json`
@@ -203,7 +221,7 @@ archivo por idioma en `rpl_lib/i18n/`, todos con las mismas claves.
 
 ```bash
 python -m pip install pytest
-python -m pytest -q                 # 59 pruebas: lenguaje de reglas, motor, planificador, CLI, consola, i18n
+python -m pytest -q                 # 64 pruebas: lenguaje de reglas, motor, planificador, CLI, consola, i18n, instalador y skill
 python3 docs/screenshots.py         # regenera las capturas del README (necesita Chromium)
 ```
 

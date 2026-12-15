@@ -99,3 +99,16 @@ def test_i_files_command_changes_pattern(tmp_path):
     assert r.returncode == 0, r.stderr
     assert (tmp_path / "B.csv").exists()
     assert (tmp_path / "a.txt").exists()  # el .txt no se toco
+
+
+def test_i_preview_conflict_does_not_close_the_console(tmp_path):
+    # La vista previa avisa de la colisión, pero la consola sigue abierta para que
+    # el usuario corrija la regla (aquí: 'back' + otra regla y 'apply').
+    (tmp_path / "a-1.txt").write_text("A")
+    (tmp_path / "a_1.txt").write_text("B")
+    r = run_repl(["i", "a-*.txt"], tmp_path, tmp_path / "state",
+                 ["snake", "back", "upper", "apply"])
+    assert r.returncode == 0, r.stderr
+    assert "[ERR]" in r.stderr
+    assert (tmp_path / "A-1.txt").read_text() == "A"
+    assert (tmp_path / "a_1.txt").read_text() == "B"

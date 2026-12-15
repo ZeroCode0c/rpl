@@ -34,7 +34,8 @@ def _print_preview(fp, new_name, diff_full):
 
 
 def rename_files(pattern, rules, seq_rule, dry_run=False, recursive=False,
-                 verbose=True, show_diff=False, diff_full=False, yes=False):
+                 verbose=True, show_diff=False, diff_full=False, yes=False,
+                 exit_on_conflict=True):
     p = Path(pattern)
     if p.is_dir() and not any(c in pattern for c in ('*', '?', '[')):
         files = [str(p)]
@@ -82,19 +83,26 @@ def rename_files(pattern, rules, seq_rule, dry_run=False, recursive=False,
 
         if show_diff or dry_run:
             _print_preview(fp, new_name, diff_full)
-            continue
 
         pending.append((fp, new_path, fp.name, new_name))
 
-    if show_diff or dry_run or not pending:
+    if not pending:
         return
 
+    # The preview validates the plan too: a dry run must fail exactly where
+    # the real run would, or "the preview looked fine" means nothing.
     try:
         plan = build_rename_plan([(s, d) for s, d, _, _ in pending])
     except PlanConflict as e:
         print(red(f"[ERR] {e}"), file=sys.stderr)
-        print(yellow("      " + t('msg.not_applied')), file=sys.stderr)
-        sys.exit(1)
+        msg = t('msg.would_not_apply') if (show_diff or dry_run) else t('msg.not_applied')
+        print(yellow("      " + msg), file=sys.stderr)
+        if exit_on_conflict:
+            sys.exit(1)
+        return
+
+    if show_diff or dry_run:
+        return
 
     if not confirm(len(pending), yes):
         print(dim("  " + t('msg.cancelled')), file=sys.stderr)
