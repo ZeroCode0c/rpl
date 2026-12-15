@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rpl"
+version = "1.0.0"
+description = "Rename files or replace text inside them with a small, composable rule language — with preview, collision checks and undo."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.8"
+authors = [{name = "ZeroCode0c"}]
+keywords = ["rename", "batch-rename", "replace", "sed", "cli", "refactoring"]
+classifiers = [
+    "Environment :: Console",
+    "License :: OSI Approved :: MIT License",
+    "Natural Language :: English",
+    "Natural Language :: Spanish",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Utilities",
+]
+
+[project.urls]
+Homepage = "https://github.com/ZeroCode0c/rpl"
+
+[project.scripts]
+rpl = "rpl_lib.cli:main"
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools]
+packages = ["rpl_lib", "rpl_lib.dsl"]
+
+[tool.setuptools.package-data]
+rpl_lib = ["i18n/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
